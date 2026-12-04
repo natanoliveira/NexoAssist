@@ -17,7 +17,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="pt-BR" className={cn(ui.variable, display.variable, data.variable)}>
-      <body>
+      {/* Extensões do navegador (ex.: ColorZilla) injetam atributos no body antes da hidratação. */}
+      <body suppressHydrationWarning>
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>
