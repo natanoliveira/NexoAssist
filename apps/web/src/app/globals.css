@@ -65,7 +65,6 @@
 @theme inline {
   --font-sans: var(--font-ui);
   --font-heading: var(--font-display);
-  --font-serif: var(--font-display);
   --font-mono: var(--font-data);
 
   --color-background: var(--background);

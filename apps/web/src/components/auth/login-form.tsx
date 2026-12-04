@@ -30,7 +30,7 @@ export function LoginForm() {
   return (
     <form action={action} noValidate className="flex flex-col gap-7">
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-heading text-3xl font-medium">Entrar</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight">Entrar</h1>
         <p className="text-muted-foreground">Use seu e-mail corporativo e a senha da rede Nexo.</p>
       </div>
 

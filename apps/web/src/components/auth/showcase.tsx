@@ -17,7 +17,7 @@ export function Showcase() {
 
       <div className="flex max-w-xl flex-col gap-4">
         <p className="text-xs font-medium tracking-[0.08em] text-white/60 uppercase">Service desk de TI da Nexo</p>
-        <h2 className="font-heading text-[46px] leading-[1.08] tracking-tight">Seu problema de TI, resolvido em uma conversa.</h2>
+        <h2 className="font-heading text-[44px] font-semibold leading-[1.08] tracking-tight">Seu problema de TI, resolvido em uma conversa.</h2>
         <p className="text-base text-white/70">
           Descreva o que está acontecendo. O assistente consulta seus chamados, busca na central de ajuda e chama um analista quando precisa.
         </p>
@@ -43,7 +43,7 @@ export function Showcase() {
         {STATS.map((s) => (
           <div key={s.label}>
             <dt className="sr-only">{s.label}</dt>
-            <dd className="font-heading text-[32px]">{s.value}</dd>
+            <dd className="font-heading text-[32px] font-semibold">{s.value}</dd>
             <dd className="text-sm text-white/60" aria-hidden>
               {s.label}
             </dd>
