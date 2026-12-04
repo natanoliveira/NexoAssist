@@ -8,7 +8,7 @@ import { AppError } from './errors';
 type Bucket = { key: string; limit: number; message: string };
 
 // Contadores no Postgres: funcionam com várias instâncias serverless sem um Redis à parte.
-// ponytail: as chaves levam o dia ou a hora e nunca são apagadas; um job de limpeza resolve se a tabela crescer.
+// Limitação conhecida: as chaves levam o dia ou a hora e nunca são apagadas; um job de limpeza resolve se a tabela crescer.
 async function consume(buckets: Bucket[]): Promise<void> {
   for (const bucket of buckets) {
     const [row] = await db
