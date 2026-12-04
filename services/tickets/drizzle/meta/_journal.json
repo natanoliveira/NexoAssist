@@ -15,6 +15,13 @@
       "when": 1796386678729,
       "tag": "0001_init",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796388135068,
+      "tag": "0002_ticket-sequences",
+      "breakpoints": true
     }
   ]
 }
