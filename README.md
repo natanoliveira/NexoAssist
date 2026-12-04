@@ -1,3 +1,12 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/brand/logo-dark.svg">
+    <img src="apps/web/public/brand/logo.svg" alt="Nexo Assist" width="280">
+  </picture>
+</p>
+
+<p align="center"><strong>Seu service desk de TI, resolvido na conversa.</strong></p>
+
 # Nexo Assist
 
 Agent de service desk de TI que atende por chat. O funcionário resolve dúvidas, consulta e abre chamados conversando, e o analista recebe os casos transferidos com contexto, em um console próprio.
@@ -113,6 +122,39 @@ Para o usuário ver o raciocínio, os chips mostram cada passo e o "Por quê?" a
 - O serviço de chamados exige um token de serviço e não é público.
 - Proteção de custo: limite de mensagens por pessoa e por IP, teto diário geral, limite de tentativas de login e máximo de 30 mensagens por conversa.
 - Próximo passo: publicar `apps/web` e `services/tickets` como dois projetos na Vercel, com Postgres no Neon. O código já está pronto para isso (conexão compatível com pooler e entrada serverless do serviço).
+
+## Identidade visual
+
+| | |
+|---|---|
+| **Símbolo** | Elo: dois elos entrelaçados. "Nexo" é vínculo, e o símbolo mostra o caso passando do agent ao analista sem soltar o contexto. |
+| **Cores** | Tinta `#1B2431` (texto e fundo escuro), azul `#0285F7` (marca e ações), lilás `#A37AFF` (tudo o que vem da IA: chips, "Por quê?"). |
+| **Tipografia** | Space Grotesk nos títulos, Instrument Sans no texto, IBM Plex Mono nos dados (chamados, horários, custo). |
+| **Aplicações** | Favicon (`icon.svg`, com variação para modo escuro), ícone de app, imagem de compartilhamento gerada em `opengraph-image.tsx` e logotipos em `apps/web/public/brand/`. |
+| **Assinatura** | Natan Sousa Tech, no rodapé das telas e da imagem de compartilhamento. |
+
+## Bastidores
+
+O que mudou no caminho, e por quê.
+
+**Decisões revistas**
+- **Modelo de IA.** O plano era Claude Haiku. Ao testar com Gemini, as variáveis viraram genéricas (`AI_API_KEY`, `AI_MODEL`, `AI_PRICE_*`) para trocar de provedor sem mexer no código. No teste, o `gemini-2.5-flash` já estava aposentado e o `3.5-flash-lite` repetia chamadas de tool em loop; o `3.5-flash` foi o que conduziu bem a conversa.
+- **Tipografia.** A primeira versão lembrava demais outras ferramentas de IA. Comparei opções lado a lado num preview e fiquei com Instrument Sans no texto, Space Grotesk nos títulos e IBM Plex Mono nos dados (números de chamado, custo, horários).
+- **Símbolo.** Desenhei quatro conceitos a partir de "nexo" (vínculo): ponte, encontro, elo e diálogo. Escolhi o Elo, dois elos entrelaçados, porque fala de continuidade: o caso passa do agent ao analista sem perder o contexto.
+- **Deploy.** Estava planejado na Vercel com Neon. Decidi manter o projeto local por enquanto; o código ficou pronto para publicar (ADR-0005 adiado).
+- **Testes com o modelo real.** A cota gratuita acabou no meio dos cenários. Em vez de pagar para fechar a rodada, registrei o que foi verificado e o que ficou pendente em "Limitações conhecidas".
+
+**Detalhes de experiência**
+- O "Sair" pede confirmação e mantém o spinner por 2 segundos: sem isso a saída parecia um clique que não fez nada.
+- No console, o resumo da transferência aparece logo depois da mensagem "Transferida", e o motivo "confiança baixa" fica em vermelho na lista, para o analista priorizar sem abrir a conversa.
+- Limite de 30 mensagens por conversa, com o botão de chamar analista no lugar do campo quando o limite chega.
+
+**Problemas que deram trabalho**
+- **Confirmação duplicada.** Dois cliques rápidos em "Confirmar" podiam criar dois chamados. Resolvi com `SELECT … FOR UPDATE` no rascunho dentro da transação. O Drizzle gerava `FOR UPDATE OF "assist"."drafts"`, que o Postgres recusa; a saída foi travar sem o `OF`.
+- **Aviso de hidratação no console.** Vinha de uma extensão do navegador (ColorZilla) que injeta atributos no `<body>` antes do React carregar, não do código.
+- **Dois analistas assumindo ao mesmo tempo.** Update condicional pelo estado esperado: o segundo recebe 409 e a tela avisa quem ficou com a conversa.
+- **Símbolo entrelaçado.** O recorte que faz um elo passar por cima do outro herdava a rotação do elo e caía no lugar errado; foi preciso aplicá-lo num grupo sem rotação.
+- **Segurança revisada depois de pronta.** Revisei CSRF e XSS com o app funcionando, o que trouxe a checagem de origem nas escritas, o CSP e o limite de tamanho do corpo.
 
 ## Licença
 
