@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { secureHeaders } from 'hono/secure-headers';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 import { createTicketInput, ticketScope, transferInput, updateTicketInput } from './contracts.ts';
@@ -18,6 +20,8 @@ function parse<T extends z.ZodType>(schema: T, value: unknown): z.infer<T> {
 export function createApp({ repo, token, failureRate, random }: Options) {
   const app = new Hono<{ Variables: { caller: Caller } }>();
 
+  app.use('*', secureHeaders());
+  app.use('*', bodyLimit({ maxSize: 32 * 1024, onError: () => { throw new AppError('VALIDATION', 'Corpo da requisição grande demais.'); } }));
   app.get('/health', (c) => c.json({ ok: true }));
 
   app.use('*', serviceAuth(token));

@@ -11,8 +11,24 @@ const AREAS = [
   { prefix: '/api/drafts', role: 'employee' },
 ] as const;
 
+const MAX_BODY = 32 * 1024;
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const apiError = (status: number, code: string, message: string) => NextResponse.json({ error: { code, message } }, { status });
+
+// O cookie é SameSite=Lax, mas a API também recusa escrita vinda de outra origem (CSRF) e corpos grandes demais.
+function guardApiWrite(req: NextRequest): NextResponse | null {
+  const origin = req.headers.get('origin');
+  if (!origin || new URL(origin).host !== req.headers.get('host')) return apiError(403, 'FORBIDDEN', 'Origem da requisição não permitida.');
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return apiError(413, 'VALIDATION', 'Mensagem grande demais.');
+  return null;
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (pathname.startsWith('/api/') && !SAFE_METHODS.has(req.method)) {
+    const blocked = guardApiWrite(req);
+    if (blocked) return blocked;
+  }
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value, process.env.SESSION_SECRET ?? '');
   const isApi = pathname.startsWith('/api/');
 
