@@ -9,7 +9,7 @@ Requisitos: Node 24 (versão em `.nvmrc`), pnpm e Docker.
 ```bash
 nvm use
 docker compose up -d
-cp .env.example .env   # preencha ANTHROPIC_API_KEY, SESSION_SECRET e TICKETS_API_TOKEN
+cp .env.example .env   # preencha AI_API_KEY, AI_MODEL, SESSION_SECRET e TICKETS_API_TOKEN
 pnpm bootstrap           # instala, aplica as migrations e carrega os dados de exemplo
 pnpm dev
 ```
@@ -42,7 +42,7 @@ O fluxo completo, com diagramas, está em [FLUXO.md](FLUXO.md). Em resumo: o nav
   - O rastro de decisão cabe em `jsonb`.
   - Há Neon para o deploy e `pgvector` para uma futura busca semântica, no mesmo banco.
 - **Next.js (App Router)** para telas, rotas de API e streaming por SSE em um só projeto.
-- **Mastra com Claude Haiku 5.5.** O Mastra dá tools tipadas com zod. O Haiku tem baixa latência e custo baixo, o que basta para entender a intenção e conduzir a conversa. O modelo é configurável em `AGENT_MODEL`.
+- **Mastra com Claude Haiku 5.5.** O Mastra dá tools tipadas com zod. O Haiku tem baixa latência e custo baixo, o que basta para entender a intenção e conduzir a conversa. O provedor e o modelo são configuráveis em `AI_MODEL` (ex.: `google/gemini-2.5-flash`), com a chave em `AI_API_KEY`.
 - **Transparência como estrutura.** Cada resposta do agent grava uma linha na tabela `decisions`. O chat mostra chips de ação em tempo real e o botão "Por quê?"; o console mostra o mesmo detalhe inline.
 - **Sem fila por enquanto.** O retry do cliente e o rascunho salvo cobrem a instabilidade. O prazo vencido é calculado na leitura.
 
@@ -92,7 +92,7 @@ Para o usuário ver o raciocínio, os chips mostram cada passo e o "Por quê?" a
 ## Deploy
 
 - Dois projetos no Vercel, `apps/web` e `services/tickets`, com Postgres no Neon.
-- `ANTHROPIC_API_KEY`, `SESSION_SECRET` e `TICKETS_API_TOKEN` ficam só nas variáveis de ambiente. O `.env.example` não tem valores reais.
+- `AI_API_KEY`, `SESSION_SECRET` e `TICKETS_API_TOKEN` ficam só nas variáveis de ambiente. O `.env.example` não tem valores reais.
 - O serviço de chamados exige um token de serviço e não é público.
 - Proteção de custo: rate limit por usuário e por IP, teto diário global, limite de gasto na Anthropic e máximo de 30 mensagens por conversa.
 - Link do deploy: a publicar.

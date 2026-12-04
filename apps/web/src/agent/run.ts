@@ -11,9 +11,8 @@ import { TurnRecorder } from './recorder';
 import { MIN_CONFIDENCE } from './rules/handoff';
 import { type ToolContext, buildTools, transfer } from './tools';
 
-// Claude Haiku 5.5: US$ 0,10 por milhão de tokens de entrada e US$ 0,50 de saída.
-const PRICE_IN = 0.1 / 1_000_000;
-const PRICE_OUT = 0.5 / 1_000_000;
+const PRICE_IN = env.AI_PRICE_INPUT / 1_000_000;
+const PRICE_OUT = env.AI_PRICE_OUTPUT / 1_000_000;
 
 export type HistoryMessage = { role: 'user' | 'assistant'; content: string };
 
@@ -41,7 +40,7 @@ export async function runTurn(input: {
     id: 'nexo-assist',
     name: 'Nexo Assist',
     instructions: buildInstructions(input.session, input.now, input.deviceOs),
-    model: `anthropic/${env.AGENT_MODEL}`,
+    model: { id: env.AI_MODEL as `${string}/${string}`, apiKey: env.AI_API_KEY },
     tools: buildTools(ctx),
   });
 
