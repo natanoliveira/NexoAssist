@@ -157,3 +157,5 @@ export async function replyAsAnalyst(analyst: Analyst, id: string, content: stri
     await tx.update(conversations).set({ lastMessageAt: new Date(), updatedAt: new Date() }).where(eq(conversations.id, id));
   });
 }
+
+export type ConsoleDetail = Awaited<ReturnType<typeof conversationDetail>>;

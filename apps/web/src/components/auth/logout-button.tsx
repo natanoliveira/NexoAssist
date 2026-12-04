@@ -16,17 +16,23 @@ import {
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-export function LogoutButton({ className }: { className?: string }) {
+export function LogoutButton({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="sm" className={className}>
-          <LogOutIcon data-icon="inline-start" />
-          Sair
-        </Button>
+        {iconOnly ? (
+          <Button variant="ghost" size="icon" className={className} aria-label="Sair">
+            <LogOutIcon />
+          </Button>
+        ) : (
+          <Button variant="ghost" size="sm" className={className}>
+            <LogOutIcon data-icon="inline-start" />
+            Sair
+          </Button>
+        )}
       </AlertDialogTrigger>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
