@@ -12,6 +12,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "test:agent": "pnpm --filter web test:agent",
     "db:migrate": "pnpm -r db:migrate",
     "db:seed": "pnpm --filter tickets db:seed",
     "bootstrap": "pnpm install && pnpm db:migrate && pnpm db:seed"
