@@ -1,0 +1,1 @@
+CREATE SEQUENCE IF NOT EXISTS assist.draft_number_seq START 300;
