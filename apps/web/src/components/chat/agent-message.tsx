@@ -67,7 +67,7 @@ export function AgentMessage(props: Props) {
       <MessageContent className="w-full max-w-2xl gap-2.5">
         <MessageHeader className="gap-2 px-0 text-ink">
           <span className="flex size-6 items-center justify-center rounded-md bg-ink text-background">
-            <NexoMark className="size-3" />
+            <NexoMark className="size-3.5" />
           </span>
           Nexo Assist
         </MessageHeader>

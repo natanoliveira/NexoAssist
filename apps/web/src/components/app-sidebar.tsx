@@ -18,7 +18,7 @@ export function AppSidebar({ session, area }: { session: Session; area: string }
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar lg:flex">
       <div className="flex h-14 items-center gap-2 px-5 font-heading text-lg font-semibold tracking-tight text-ink">
-        <NexoMark className="size-5 text-brand" />
+        <NexoMark className="size-5 text-ink" />
         Nexo Assist
       </div>
       <nav className="flex flex-col gap-1 px-3 py-2" aria-label="Navegação">
@@ -49,7 +49,7 @@ export function MobileBar({ session }: { session: Session }) {
   return (
     <div className="flex h-12 shrink-0 items-center justify-between border-b px-4 lg:hidden">
       <span className="flex items-center gap-2 font-heading text-base font-semibold text-ink">
-        <NexoMark className="size-4 text-brand" />
+        <NexoMark className="size-4 text-ink" />
         Nexo Assist
       </span>
       <span className="flex items-center gap-1 text-xs text-muted-foreground">

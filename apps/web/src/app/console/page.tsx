@@ -22,7 +22,7 @@ export default async function ConsolePage() {
     <div className="flex h-svh flex-col bg-background">
       <div className="flex min-h-0 flex-1">
         <nav className="flex w-16 shrink-0 flex-col items-center gap-3 border-r bg-ink py-4 text-background" aria-label="Navegação">
-          <NexoMark className="size-6 text-background" />
+          <NexoMark className="size-7 text-background" />
           <span className="mt-4 flex size-10 items-center justify-center rounded-lg bg-background/10" aria-current="page" title="Conversas">
             <MessagesSquareIcon className="size-5" />
           </span>

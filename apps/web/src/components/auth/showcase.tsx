@@ -11,7 +11,7 @@ export function Showcase() {
   return (
     <aside className="hidden w-[55%] flex-col justify-between bg-ink px-16 pt-10 pb-12 text-white lg:flex">
       <div className="flex items-center gap-2.5 text-[17px] font-bold tracking-tight">
-        <NexoMark className="size-5" />
+        <NexoMark className="size-6" />
         Nexo Assist
       </div>
 

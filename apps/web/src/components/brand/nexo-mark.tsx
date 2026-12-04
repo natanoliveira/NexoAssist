@@ -1,12 +1,34 @@
+import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
-export function NexoMark({ className }: { className?: string }) {
+// Símbolo "Elo": dois elos de corrente encaixados, o vínculo entre quem pede e quem resolve.
+// O primeiro elo usa a cor do texto; o segundo, a cor de destaque. No cruzamento de cima o
+// primeiro passa por cima (cópia recortada), o que dá a leitura de elos entrelaçados.
+const LINK = { width: 16, height: 10, rx: 5, strokeWidth: 3.4 } as const;
+const FIRST = { x: 3.9, y: 8.15, transform: 'rotate(35 11.9 13.15)' } as const;
+const SECOND = { x: 12.1, y: 13.85, transform: 'rotate(35 20.1 18.85)' } as const;
+const CROSS = { cx: 18.6, cy: 12.2, r: 4.4 } as const;
+
+export function NexoMark({ className, accent = 'var(--brand)' }: { className?: string; accent?: string }) {
+  const clip = useId();
   return (
-    <svg viewBox="0 0 24.4 20.7" aria-hidden="true" className={cn('size-4', className)}>
-      <path
-        fill="currentColor"
-        d="M21.763 0.24493l-3.374 1.687c-0.623 0.308-0.973 0.903-0.973 1.631l0 6.293-11.193-9.429c-0.623-0.469-1.372-0.553-2.03-0.245l-3.185 1.631c-0.651 0.322-1.008 0.924-1.008 1.673l0 15.218c0 1.477 1.526 2.289 2.716 1.785l3.073-1.617c0.693-0.322 1.057-0.952 1.057-1.722l0-7.7 11.732 10.591c0.602 0.546 1.421 0.679 2.086 0.364l2.786-1.505c0.602-0.315 0.938-0.931 0.938-1.68l0-15.288c0-1.463-1.505-2.275-2.625-1.687z"
-      />
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={cn('size-4', className)}>
+      <clipPath id={clip}>
+        <circle {...CROSS} />
+      </clipPath>
+      <rect {...FIRST} {...LINK} stroke="currentColor" />
+      <rect {...SECOND} {...LINK} stroke={accent} />
+      {/* O recorte fica no <g>: no próprio <rect> ele herdaria a rotação do elo. */}
+      <g clipPath={`url(#${clip})`}>
+        <rect {...FIRST} {...LINK} stroke="currentColor" />
+      </g>
     </svg>
   );
+}
+
+// Mesmo desenho em SVG puro, para ícone de app e imagem de compartilhamento.
+export function markSvg(first: string, second: string, size = 32): string {
+  const rect = (r: { x: number; y: number; transform: string }, color: string) =>
+    `<rect x="${r.x}" y="${r.y}" width="${LINK.width}" height="${LINK.height}" rx="${LINK.rx}" transform="${r.transform}" stroke="${color}" stroke-width="${LINK.strokeWidth}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32" fill="none"><clipPath id="x"><circle cx="${CROSS.cx}" cy="${CROSS.cy}" r="${CROSS.r}"/></clipPath>${rect(FIRST, first)}${rect(SECOND, second)}<g clip-path="url(#x)">${rect(FIRST, first)}</g></svg>`;
 }
