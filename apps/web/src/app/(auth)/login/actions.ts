@@ -1,9 +1,11 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { AppError } from '@/lib/errors';
 import { clearSession, createSession } from '@/lib/session';
+import { clientIp, limitLogin } from '@/lib/rate-limit';
 import { homeFor } from '@/lib/session-token';
 import { tickets } from '@/lib/tickets';
 
@@ -33,6 +35,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
 
   let destination: string;
   try {
+    await limitLogin(clientIp(await headers()));
     // Ambiente de demonstração: qualquer senha é aceita para os funcionários dos dados de exemplo.
     const employee = await tickets.employeeByEmail(parsed.data.email);
     await createSession(

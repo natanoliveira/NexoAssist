@@ -3,6 +3,7 @@ import type { TurnEvent } from '@/agent/events';
 import { runTurn } from '@/agent/run';
 import { addUserMessage, currentConversation, recentHistory, saveAgentReply } from '@/lib/conversation';
 import { AppError, errorResponse } from '@/lib/errors';
+import { clientIp, limitAgentMessage } from '@/lib/rate-limit';
 import { requireSession } from '@/lib/session';
 
 export const maxDuration = 60;
@@ -16,6 +17,8 @@ export async function POST(req: Request) {
     if (!parsed.success) throw new AppError('VALIDATION');
 
     const conversation = await currentConversation(session);
+    // Só conta no limite a mensagem que vai acionar o modelo; com o analista não há custo de IA.
+    if (conversation.status === 'agent') await limitAgentMessage(session.employeeId, clientIp(req.headers));
     const userMessageCount = await addUserMessage(conversation, parsed.data.message);
     // Com a conversa transferida, o agent fica em silêncio: a mensagem só é guardada para o analista.
     if (conversation.status !== 'agent') return Response.json({ status: conversation.status, userMessageCount }, { status: 202 });
