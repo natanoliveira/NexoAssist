@@ -1,15 +1,23 @@
-import { logout } from '@/app/(auth)/login/actions';
-import { Button } from '@/components/ui/button';
-import { getSession } from '@/lib/session';
+import type { Metadata } from 'next';
+import { AppSidebar, MobileBar } from '@/components/app-sidebar';
+import { ChatView } from '@/components/chat/chat-view';
+import { currentConversation, loadConversation } from '@/lib/conversation';
+import { requireSession } from '@/lib/session';
 
-export default async function Page() {
-  const session = await getSession();
+export const metadata: Metadata = { title: 'Atendimento · Nexo Assist' };
+
+export default async function ChatPage() {
+  const session = await requireSession('employee');
+  const initial = await loadConversation(await currentConversation(session));
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4">
-      <p>Olá, {session?.name}. Tela em construção.</p>
-      <form action={logout}>
-        <Button variant="outline">Sair</Button>
-      </form>
-    </main>
+    <div className="flex h-svh bg-background">
+      <AppSidebar session={session} area="Atendimento" />
+      <main className="flex min-w-0 flex-1 flex-col">
+        <MobileBar session={session} />
+        <div className="min-h-0 flex-1">
+          <ChatView initial={initial} firstName={session.name.split(' ')[0] ?? session.name} />
+        </div>
+      </main>
+    </div>
   );
 }

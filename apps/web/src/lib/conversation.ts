@@ -3,6 +3,8 @@ import { and, asc, desc, eq, lt, ne, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { conversations, decisions, drafts, messages } from '@/db/schema';
 import type { DraftPayload, Handoff, MessagePart } from '@/db/types';
+import type { DecisionView } from '@/agent/events';
+import type { ChatData } from './chat-types';
 import { AppError } from './errors';
 import { formatDue } from './format';
 import { tickets } from './tickets';
@@ -91,7 +93,7 @@ export async function startNewConversation(owner: Owner): Promise<Conversation> 
   return currentConversation(owner);
 }
 
-export async function loadConversation(conversation: Conversation) {
+export async function loadConversation(conversation: Conversation): Promise<ChatData> {
   const rows = await db
     .select({ message: messages, decision: decisions })
     .from(messages)
@@ -100,11 +102,57 @@ export async function loadConversation(conversation: Conversation) {
     .orderBy(asc(messages.createdAt));
   const draftRows = await db.select().from(drafts).where(eq(drafts.conversationId, conversation.id));
   return {
-    conversation,
-    messages: rows.map(({ message, decision }) => ({ ...message, decision })),
-    drafts: draftRows,
+    conversation: {
+      id: conversation.id,
+      status: conversation.status,
+      userMessageCount: conversation.userMessageCount,
+      supportLevel: conversation.supportLevel,
+      analystName: conversation.analystName,
+    },
+    messages: rows.map(({ message, decision }) => ({
+      id: message.id,
+      role: message.role,
+      authorName: message.authorName,
+      content: message.content,
+      parts: message.parts,
+      createdAt: message.createdAt.toISOString(),
+      decision: decision && toDecisionView(decision),
+    })),
+    drafts: draftRows.map((d) => ({
+      id: d.id,
+      kind: d.kind,
+      status: d.status,
+      targetTicketId: d.targetTicketId,
+      createdTicketId: d.createdTicketId,
+      payload: d.payload,
+    })),
     limit: MESSAGE_LIMIT,
   };
+}
+
+function toDecisionView(d: typeof decisions.$inferSelect): DecisionView {
+  const { id, createdAt, ...decision } = d;
+  void id;
+  void createdAt;
+  return decision;
+}
+
+// Pedido de analista sem passar pelo agent: usado quando a conversa bate o limite de mensagens.
+export async function requestAnalyst(owner: Owner, now: Date): Promise<void> {
+  const conversation = await currentConversation(owner);
+  if (conversation.status !== 'agent') return;
+  await markWaitingAnalyst({
+    conversationId: conversation.id,
+    level: 'N1',
+    ticketId: conversation.ticketId ?? undefined,
+    handoff: {
+      summary: `${owner.name} pediu um analista depois de a conversa atingir o limite de ${MESSAGE_LIMIT} mensagens. Leia o histórico para o contexto.`,
+      reason: 'limit',
+      confidence: 0,
+      tried: [],
+      at: now.toISOString(),
+    },
+  });
 }
 
 export async function addUserMessage(conversation: Conversation, content: string): Promise<number> {
