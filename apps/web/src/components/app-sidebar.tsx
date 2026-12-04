@@ -38,7 +38,7 @@ export function AppSidebar({ session, area }: { session: Session; area: string }
             <p className="truncate text-xs text-muted-foreground">{session.email}</p>
           </div>
         </div>
-        <LogoutButton className="justify-start" />
+        <LogoutButton className="justify-start hover:cursor-pointer" />
         <Signature />
       </div>
     </aside>

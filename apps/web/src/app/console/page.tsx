@@ -37,7 +37,7 @@ export default async function ConsolePage() {
               {session.name} · {session.department}
             </TooltipContent>
           </Tooltip>
-          <LogoutButton iconOnly className="text-background hover:bg-background/10 hover:text-background" />
+          <LogoutButton iconOnly className="text-background hover:bg-background/10 hover:text-background hover:cursor-pointer" />
         </nav>
         <main className="min-w-0 flex-1">
           <ConsoleView initial={initial} initialDetail={initialDetail} me={session.employeeId} />
