@@ -40,7 +40,7 @@ O fluxo completo, com diagramas, está em [FLUXO.md](FLUXO.md). Em resumo: o nav
   - A busca da central de ajuda usa full-text em português, com radicais e `unaccent`: "conecta" encontra "conexão". É o que permite resolver sem abrir chamado.
   - Agent e analista podem disputar a conversa. Update condicional e lock de linha resolvem isso sem travar o banco inteiro.
   - O rastro de decisão cabe em `jsonb`.
-  - Há Neon para o deploy e `pgvector` para uma futura busca semântica, no mesmo banco.
+  - Há Neon para um deploy futuro e `pgvector` para uma futura busca semântica, no mesmo banco.
 - **Next.js (App Router)** para telas, rotas de API e streaming por SSE em um só projeto.
 - **Mastra com Claude Haiku 5.5.** O Mastra dá tools tipadas com zod. O Haiku tem baixa latência e custo baixo, o que basta para entender a intenção e conduzir a conversa. O provedor e o modelo são configuráveis em `AI_MODEL` (ex.: `google/gemini-2.5-flash`), com a chave em `AI_API_KEY`.
 - **Transparência como estrutura.** Cada resposta do agent grava uma linha na tabela `decisions`. O chat mostra chips de ação em tempo real e o botão "Por quê?"; o console mostra o mesmo detalhe inline.
@@ -89,13 +89,13 @@ Para o usuário ver o raciocínio, os chips mostram cada passo e o "Por quê?" a
 - Avaliação contínua do agent, com cenários novos vindos das decisões reais.
 - Painel de métricas para o gestor: resolução sem fila, confiança média e custo por conversa.
 
-## Deploy
+## Execução e deploy
 
-- Dois projetos no Vercel, `apps/web` e `services/tickets`, com Postgres no Neon.
+- Por enquanto o projeto roda só localmente (Docker para o Postgres, `pnpm dev` para o app e o serviço).
 - `AI_API_KEY`, `SESSION_SECRET` e `TICKETS_API_TOKEN` ficam só nas variáveis de ambiente. O `.env.example` não tem valores reais.
 - O serviço de chamados exige um token de serviço e não é público.
-- Proteção de custo: rate limit por usuário e por IP, teto diário global, limite de gasto na Anthropic e máximo de 30 mensagens por conversa.
-- Link do deploy: a publicar.
+- Proteção de custo: limite de mensagens por pessoa e por IP, teto diário geral, limite de tentativas de login e máximo de 30 mensagens por conversa.
+- Próximo passo: publicar `apps/web` e `services/tickets` como dois projetos na Vercel, com Postgres no Neon. O código já está pronto para isso (conexão compatível com pooler e entrada serverless do serviço).
 
 ## Licença
 
