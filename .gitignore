@@ -15,3 +15,5 @@ CLAUDE.md
 AGENTS.md
 .claude
 graphify-out
+.agents
+skills-lock.json
