@@ -1,6 +1,7 @@
 {
   "name": "tickets",
   "private": true,
+  "author": "Natan Sousa Tech",
   "type": "module",
   "exports": {
     "./contracts": "./src/contracts.ts"
