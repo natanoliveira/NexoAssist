@@ -16,5 +16,10 @@
     "db:migrate": "pnpm -r db:migrate",
     "db:seed": "pnpm --filter tickets db:seed",
     "bootstrap": "pnpm install && pnpm db:migrate && pnpm db:seed"
+  },
+  "pnpm": {
+    "overrides": {
+      "@esbuild-kit/core-utils>esbuild": "^0.25.0"
+    }
   }
 }
